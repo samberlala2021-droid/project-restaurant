@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tailwind demonstraction</title>
+
+    <!-- link output.css style into html -->
+    <link rel="stylesheet" href="/src/output.css">
+
+    <!-- add tailwindcss play cdn -->
+    <!-- <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> -->
+
+</head>
+<body>
+
+    <!-- using 5 breakpoins of tailwindcss (sm, md, lg, xl, 2xl)-->
+    <!-- when we dont use those 5 breakpoints, so it will catch the smallest screen -->
+
+    <div class="text-white p-12 text-4xl after:content-['Smallest']
+                bg-amber-300
+                sm:bg-pink-500 sm:after:content-['Small']
+                md:bg-blue-500 md:after:content-['Medium']
+                lg:bg-red-500 lg:after:content-['Large']
+                xl:bg-green-500 xl:after:cntent-['ExtraLarge']">Device</div>
+
+    <!-- <h1 class="text-red-500">Good Morning</h1> -->
+    <h1 class="text-blue-500 underline">Good Morning.</h1>
+
+</body>
+</html>

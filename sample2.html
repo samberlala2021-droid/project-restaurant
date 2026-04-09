@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact — Ember & Oak</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#141210; --bg2:#1C1916; --card:#242019; --border:#3A342C;
+      --text:#F0E8D8; --text2:#A89880; --text3:#6A5C4E;
+      --gold:#C9A84C; --ember:#C8612A;
+      --nav-bg:rgba(20,18,16,0.88); --nav-bdr:rgba(58,52,44,0.9);
+      --shadow:0 8px 32px rgba(0,0,0,0.55); --shadow-sm:0 2px 10px rgba(0,0,0,0.4);
+      --input-bg:rgba(255,255,255,0.04);
+    }
+    #theme-toggle { display:none; }
+    #theme-toggle:checked ~ .page-wrap {
+      --bg:#FAF6EE; --bg2:#F0E8D5; --card:#FFFFFF; --border:#DDD0B8;
+      --text:#1A1410; --text2:#6B5740; --text3:#A89070;
+      --gold:#B8882A; --ember:#B8501E;
+      --nav-bg:rgba(250,246,238,0.92); --nav-bdr:rgba(190,165,130,0.6);
+      --shadow:0 8px 32px rgba(80,50,10,0.13); --shadow-sm:0 2px 10px rgba(80,50,10,0.09);
+      --input-bg:rgba(0,0,0,0.03);
+    }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    a { text-decoration:none; color:inherit; }
+    img { display:block; width:100%; object-fit:cover; }
+
+    .page-wrap { background:var(--bg); color:var(--text); font-family:'Jost',sans-serif; min-height:100vh; transition:background 0.5s, color 0.5s; }
+
+    /* NAVBAR */
+    .site-nav { position:fixed; top:0; left:0; right:0; z-index:100; height:68px; display:flex; align-items:center; justify-content:space-between; padding:0 48px; background:var(--nav-bg); border-bottom:1px solid var(--nav-bdr); backdrop-filter:blur(22px) saturate(160%); -webkit-backdrop-filter:blur(22px) saturate(160%); box-shadow:0 1px 0 var(--nav-bdr), var(--shadow-sm); transition:background 0.5s, border-color 0.5s; }
+    .nav-logo { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:300; letter-spacing:0.15em; color:var(--text); }
+    .nav-logo span { color:var(--gold); }
+    .nav-links { display:flex; align-items:center; gap:36px; list-style:none; }
+    .nav-links a { font-size:11px; letter-spacing:0.22em; text-transform:uppercase; color:var(--text2); position:relative; padding-bottom:2px; transition:color 0.2s; }
+    .nav-links a::after { content:''; position:absolute; bottom:0; left:0; height:1px; width:0; background:var(--gold); transition:width 0.3s; }
+    .nav-links a:hover { color:var(--text); }
+    .nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+    .nav-links a.active { color:var(--gold); }
+    .nav-right { display:flex; align-items:center; gap:14px; }
+
+    /* TOGGLE */
+    .toggle-label { width:54px; height:28px; border-radius:999px; border:1px solid var(--border); background:var(--card); box-shadow:var(--shadow-sm); position:relative; overflow:hidden; cursor:pointer; display:flex; align-items:center; flex-shrink:0; transition:background 0.5s, border-color 0.5s; }
+    .tl-track { position:absolute; inset:0; border-radius:999px; background:#28231E; transition:background 0.5s; }
+    #theme-toggle:checked ~ .page-wrap .tl-track { background:#BEE0F8; }
+    .tl-thumb { position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#3E3530; box-shadow:0 1px 4px rgba(0,0,0,0.5); z-index:2; transition:left 0.38s cubic-bezier(0.34,1.56,0.64,1), background 0.5s; }
+    #theme-toggle:checked ~ .page-wrap .tl-thumb { left:29px; background:#FFCF3A; }
+    .tl-moon { position:absolute; right:6px; font-size:9px; color:#8899AA; transition:opacity 0.4s; z-index:1; }
+    .tl-sun  { position:absolute; left:6px; font-size:9px; color:#E8A020; opacity:0; transition:opacity 0.4s; z-index:1; }
+    #theme-toggle:checked ~ .page-wrap .tl-moon { opacity:0; }
+    #theme-toggle:checked ~ .page-wrap .tl-sun  { opacity:1; }
+
+    /* PAGE */
+    .page-header { max-width:1100px; margin:0 auto; padding:104px 48px 40px; }
+    .page-header .eyebrow { font-size:10px; letter-spacing:0.3em; text-transform:uppercase; color:var(--text2); margin-bottom:10px; }
+    .page-header h1 { font-family:'Cormorant Garamond',serif; font-size:64px; font-weight:300; color:var(--text); transition:color 0.5s; }
+    .page-header h1 em { font-style:italic; background:linear-gradient(135deg,var(--gold),var(--ember)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    /* CONTACT GRID */
+    .contact-grid { max-width:1100px; margin:0 auto; padding:20px 48px 80px; display:grid; grid-template-columns:1fr 1fr; gap:72px; align-items:start; }
+
+    /* INFO SIDE */
+    .info-items { display:flex; flex-direction:column; gap:28px; }
+    .info-item { display:flex; gap:0; }
+    .info-item-inner { border-left:2px solid var(--gold); padding-left:18px; }
+    .info-lbl { font-size:9px; letter-spacing:0.28em; text-transform:uppercase; color:var(--text3); margin-bottom:5px; }
+    .info-val { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:300; color:var(--text); line-height:1.4; transition:color 0.5s; }
+    .info-sub { font-size:11px; color:var(--text3); margin-top:3px; }
+
+    .map-placeholder { margin-top:32px; aspect-ratio:16/9; border:1px solid var(--border); background:var(--card); display:flex; align-items:center; justify-content:center; transition:border-color 0.5s, background 0.5s; box-shadow:var(--shadow-sm); }
+    .map-placeholder span { font-family:'Cormorant Garamond',serif; font-size:18px; font-style:italic; color:var(--text3); }
+
+    /* FORM SIDE */
+    .field { margin-bottom:18px; }
+    .field label { display:block; font-size:9px; letter-spacing:0.28em; text-transform:uppercase; color:var(--text3); margin-bottom:7px; transition:color 0.5s; }
+    .field input,
+    .field select,
+    .field textarea {
+      width:100%; padding:12px 14px;
+      background:var(--input-bg); border:1px solid var(--border);
+      color:var(--text); font-family:'Jost',sans-serif; font-size:13px;
+      outline:none; border-radius:2px;
+      transition:border-color 0.25s, background 0.25s, box-shadow 0.25s, color 0.5s;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus { border-color:var(--gold); background:var(--card); box-shadow:0 0 0 3px rgba(201,168,76,0.12); }
+    .field input::placeholder,
+    .field textarea::placeholder { color:var(--text3); }
+    .field textarea { resize:vertical; min-height:100px; }
+    .field select option { background:var(--card); color:var(--text); }
+
+    .field-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+    .btn-submit { width:100%; padding:13px; font-size:10px; letter-spacing:0.22em; text-transform:uppercase; font-weight:500; background:var(--gold); color:#1A1410; border:1px solid var(--gold); cursor:pointer; font-family:'Jost',sans-serif; transition:background 0.25s, color 0.25s, transform 0.18s, box-shadow 0.25s; }
+    .btn-submit:hover { background:var(--ember); border-color:var(--ember); color:#fff; transform:translateY(-2px); box-shadow:0 4px 16px rgba(200,97,42,0.35); }
+
+    .form-note { text-align:center; margin-top:12px; font-size:10px; color:var(--text3); }
+
+    /* FOOTER */
+    .site-footer { border-top:1px solid var(--border); padding:40px 48px; transition:border-color 0.5s; }
+    .footer-inner { max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+    .footer-logo { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:300; letter-spacing:0.15em; color:var(--text); }
+    .footer-logo span { color:var(--gold); }
+    .footer-copy { font-size:11px; color:var(--text3); }
+    .footer-links { display:flex; gap:24px; list-style:none; }
+    .footer-links a { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text3); transition:color 0.2s; }
+    .footer-links a:hover { color:var(--gold); }
+
+    @media (max-width:900px) {
+      .site-nav { padding:0 20px; }
+      .nav-links { display:none; }
+      .page-header { padding:88px 20px 32px; }
+      .page-header h1 { font-size:46px; }
+      .contact-grid { grid-template-columns:1fr; gap:40px; padding:20px 20px 60px; }
+      .site-footer { padding:30px 20px; }
+    }
+    @media (max-width:520px) {
+      .field-row { grid-template-columns:1fr; }
+      .footer-inner { flex-direction:column; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+
+<input type="checkbox" id="theme-toggle"/>
+
+<div class="page-wrap">
+
+  <!-- NAVBAR -->
+  <nav class="site-nav">
+    <a href="index.html" class="nav-logo">Ember <span>&</span> Oak</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="menu.html">Menu</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+      <li><a href="auth.html">Sign In</a></li>
+    </ul>
+    <div class="nav-right">
+      <label for="theme-toggle" class="toggle-label">
+        <span class="tl-track"></span>
+        <span class="tl-sun">☀</span>
+        <span class="tl-moon">☽✦</span>
+        <span class="tl-thumb"></span>
+      </label>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <p class="eyebrow">Reach Us</p>
+    <h1>Make a <em>Reservation</em></h1>
+  </div>
+
+  <!-- CONTACT GRID -->
+  <div class="contact-grid">
+
+    <!-- INFO -->
+    <div>
+      <div class="info-items">
+        <div class="info-item">
+          <div class="info-item-inner">
+            <p class="info-lbl">Address</p>
+            <p class="info-val">14 Amber Lane, Notting Hill<br/>London, W11 3QS</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-inner">
+            <p class="info-lbl">Opening Hours</p>
+            <p class="info-val">Tue – Sun: 6:00 PM – 11:00 PM</p>
+            <p class="info-sub">Closed on Mondays</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-inner">
+            <p class="info-lbl">Phone</p>
+            <p class="info-val">+44 (0)20 7123 4567</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-item-inner">
+            <p class="info-lbl">Email</p>
+            <p class="info-val">hello@emberandoak.com</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-placeholder">
+        <span>Map coming soon</span>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div>
+      <div class="field-row">
+        <div class="field">
+          <label>First Name</label>
+          <input type="text" placeholder="John"/>
+        </div>
+        <div class="field">
+          <label>Last Name</label>
+          <input type="text" placeholder="Doe"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" placeholder="you@example.com"/>
+      </div>
+      <div class="field">
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+44 ..."/>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Preferred Date</label>
+          <input type="date"/>
+        </div>
+        <div class="field">
+          <label>Number of Guests</label>
+          <select>
+            <option>1 person</option>
+            <option>2 people</option>
+            <option>3 – 4 people</option>
+            <option>5 – 6 people</option>
+            <option>7+ people</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Special Requests</label>
+        <textarea placeholder="Dietary requirements, occasion, seating preference..."></textarea>
+      </div>
+
+      <button class="btn-submit">Request Reservation</button>
+      <p class="form-note">We'll confirm your booking via email within 24 hours.</p>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p class="footer-logo">Ember <span>&</span> Oak</p>
+      <p class="footer-copy">© 2024 Ember &amp; Oak. All rights reserved.</p>
+      <ul class="footer-links">
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="auth.html">Sign In</a></li>
+      </ul>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
